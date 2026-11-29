@@ -266,8 +266,8 @@ app.post('/api/download', async (req, res) => {
       res.setHeader('Content-Disposition', contentDisposition(baseName, 'mp4'));
       res.setHeader('Content-Type', 'video/mp4');
       const stream = Readable.fromWeb(resp.body);
-      req.on('close', () => {
-        if (!res.writableEnded) stream.destroy();
+      res.on('close', () => {
+        if (!res.writableFinished) stream.destroy();
       });
       stream.pipe(res);
     } catch (e) {
@@ -321,8 +321,8 @@ app.post('/api/download', async (req, res) => {
     if (isOriginalAudio) { const f = findOutputFile(tmpBase); if (f) try { fs.unlinkSync(f); } catch (_) { } }
   };
 
-  req.on('close', () => {
-    if (!res.writableEnded) {
+  res.on('close', () => {
+    if (!res.writableFinished) {
       killProc();
     }
   });
